@@ -1,16 +1,20 @@
-name: Publish to npm
+name: Publish
 
 on:
   release:
     types: [published]
+  workflow_dispatch: # manual run: publishes the current version to GitHub Packages only
 
 permissions:
   contents: read
-  id-token: write # npm trusted publishing (OIDC); no npm token stored in GitHub
 
 jobs:
-  publish:
+  npm:
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC); no npm token stored in GitHub
     steps:
       - uses: actions/checkout@v4
 
@@ -34,3 +38,29 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm publish --access public
+
+  github-packages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@manorajesh'
+
+      - run: npm ci
+      - run: npm test
+
+      # GitHub Packages requires a scope matching the repo owner, so publish a scoped copy.
+      # The npmjs.com package (unscoped) remains the one Homebridge users install.
+      - name: Publish scoped copy to GitHub Packages
+        run: |
+          npm pkg set name='@manorajesh/homebridge-local-tuya-lights'
+          npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
