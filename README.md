@@ -55,6 +55,10 @@ Accessories use the same IDs as `homebridge-tuya-platform`, so rooms and scenes 
 
 The plugin never contacts Tuya, but the lights still try to. To stop that, block the lights' IPs from the internet on your router. Local control keeps working.
 
+## Releasing
+
+`npm version patch && git push --follow-tags`, then publish a GitHub release for the new tag. The workflow tests and publishes to npm.
+
 ## License
 
 MIT. Not affiliated with Tuya.
