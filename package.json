@@ -1,7 +1,7 @@
 {
   "name": "homebridge-local-tuya-lights",
   "displayName": "Local Tuya Lights",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Control Tuya RGB+CCT lights over your LAN, with no Tuya cloud. Correct colors and Adaptive Lighting.",
   "main": "index.js",
   "license": "MIT",
