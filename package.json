@@ -1,0 +1,40 @@
+{
+  "name": "homebridge-local-tuya-lights",
+  "displayName": "Local Tuya Lights",
+  "version": "1.0.0",
+  "description": "Control Tuya RGB+CCT lights over your LAN, with no Tuya cloud. Correct colors and Adaptive Lighting.",
+  "main": "index.js",
+  "license": "MIT",
+  "keywords": [
+    "homebridge-plugin",
+    "tuya",
+    "local",
+    "lightbulb",
+    "adaptive-lighting"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manorajesh/homebridge-local-tuya-lights.git"
+  },
+  "bugs": {
+    "url": "https://github.com/manorajesh/homebridge-local-tuya-lights/issues"
+  },
+  "homepage": "https://github.com/manorajesh/homebridge-local-tuya-lights#readme",
+  "engines": {
+    "homebridge": "^1.8.0 || ^2.0.0",
+    "node": ">=20"
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "config.schema.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/convert.test.js"
+  },
+  "dependencies": {
+    "tuyapi": "^7.7.1"
+  }
+}

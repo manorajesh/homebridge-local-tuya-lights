@@ -1,0 +1,57 @@
+{
+  "pluginAlias": "LocalTuyaLights",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Controls Tuya RGB+CCT lights directly over your LAN. No Tuya cloud is used at runtime. Each light needs its device ID, local key and IP address.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": { "title": "Name", "type": "string", "default": "LocalTuyaLights" },
+      "minKelvin": { "title": "Warmest white (K)", "type": "integer", "default": 2700, "minimum": 1800, "maximum": 4000 },
+      "maxKelvin": { "title": "Coolest white (K)", "type": "integer", "default": 6500, "minimum": 4000, "maximum": 7000 },
+      "adaptiveLighting": { "title": "Adaptive Lighting", "type": "boolean", "default": true },
+      "hueCalibration": {
+        "title": "Hue calibration (optional)",
+        "description": "Pairs mapping a Home app hue to the hue sent to the light, for LEDs whose colors don't match the color wheel.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "homekit": { "title": "Home app hue", "type": "integer", "minimum": 0, "maximum": 359 },
+            "device": { "title": "Device hue", "type": "integer", "minimum": 0, "maximum": 359 }
+          }
+        }
+      },
+      "devices": {
+        "title": "Lights",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "title": "Name", "type": "string", "required": true },
+            "id": { "title": "Device ID", "type": "string", "required": true },
+            "key": { "title": "Local key", "type": "string", "required": true },
+            "ip": { "title": "IP address", "type": "string", "format": "ipv4", "required": true },
+            "version": { "title": "Protocol version", "type": "string", "default": "3.3", "enum": ["3.1", "3.3", "3.4", "3.5"] },
+            "minKelvin": { "title": "Warmest white (K), overrides default", "type": "integer" },
+            "maxKelvin": { "title": "Coolest white (K), overrides default", "type": "integer" },
+            "adaptiveLighting": { "title": "Adaptive Lighting", "type": "boolean" },
+            "manufacturer": { "title": "Manufacturer (shown in Home app)", "type": "string" },
+            "model": { "title": "Model (shown in Home app)", "type": "string" },
+            "dps": {
+              "title": "Data point overrides (advanced)",
+              "type": "object",
+              "properties": {
+                "on": { "title": "On/off", "type": "string", "placeholder": "20" },
+                "mode": { "title": "Mode", "type": "string", "placeholder": "21" },
+                "bright": { "title": "Brightness", "type": "string", "placeholder": "22" },
+                "temp": { "title": "Color temperature", "type": "string", "placeholder": "23" },
+                "colour": { "title": "Color", "type": "string", "placeholder": "24" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
