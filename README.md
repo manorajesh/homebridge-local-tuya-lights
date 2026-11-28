@@ -1,5 +1,7 @@
 # homebridge-local-tuya-lights
 
+[![npm](https://img.shields.io/npm/v/homebridge-local-tuya-lights)](https://www.npmjs.com/package/homebridge-local-tuya-lights)
+
 Homebridge plugin for Tuya RGB+CCT lights that works entirely on your LAN, with no Tuya cloud account or developer subscription at runtime.
 
 - On/off, brightness, color and white temperature, with correct HomeKit ↔ Tuya conversions
