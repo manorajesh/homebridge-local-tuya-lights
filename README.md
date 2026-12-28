@@ -7,6 +7,8 @@ Homebridge plugin for Tuya RGB+CCT lights that works entirely on your LAN, with 
 - On/off, brightness, color and white temperature, with correct HomeKit ↔ Tuya conversions
 - Adaptive Lighting
 - Instant updates when a light changes elsewhere (wall switch, Tuya app), plus auto-reconnect
+- Groups stay in sync: every command is checked against what the light reports and sent again if it didn't take. A light that is briefly unreachable gets the newest setting when it returns (within a minute)
+- One brightness across white and color, so a group doesn't turn uneven when it changes color
 
 ## Requirements
 
@@ -46,8 +48,13 @@ Then restart Homebridge.
 | `adaptiveLighting` | `true` | Enable Adaptive Lighting. Can be set per device. |
 | `hueCalibration` | none | `[{ "homekit": 60, "device": 45 }, …]` if a color doesn't match the Home app's color wheel. |
 | `devices[].version` | `3.3` | Tuya protocol version (3.1, 3.3, 3.4, 3.5). |
+| `devices[].port` | `6668` | TCP port. |
 | `devices[].dps` | v2 layout | Override data point numbers: `{ "on": "1", "bright": "3", … }`. |
 | `devices[].manufacturer` / `model` | `Tuya` / `RGB+CCT Light` | Shown in the Home app. |
+
+## "No Response"
+
+A light shows "No Response" after it has been unreachable for 30 seconds. Shorter dropouts are hidden. If it happens often, check that nothing cuts power to the light (use the Home app instead of the wall switch), that its IP address is reserved, and that it has good 2.4 GHz Wi-Fi signal.
 
 ## Migrating from homebridge-tuya-platform
 

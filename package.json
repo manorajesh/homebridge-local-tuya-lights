@@ -32,9 +32,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/convert.test.js"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "tuyapi": "^7.7.1"
+    "tuyapi": "^7.7.2"
   }
 }
