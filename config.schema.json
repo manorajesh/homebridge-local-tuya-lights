@@ -9,6 +9,8 @@
       "name": { "title": "Name", "type": "string", "default": "LocalTuyaLights" },
       "minKelvin": { "title": "Warmest white (K)", "type": "integer", "default": 2700, "minimum": 1800, "maximum": 4000 },
       "maxKelvin": { "title": "Coolest white (K)", "type": "integer", "default": 6500, "minimum": 4000, "maximum": 7000 },
+      "supportsColor": { "title": "Supports color (Hue/Saturation)", "type": "boolean", "default": true },
+      "supportsColorTemperature": { "title": "Supports color temperature", "type": "boolean", "default": true },
       "adaptiveLighting": { "title": "Adaptive Lighting", "type": "boolean", "default": true },
       "hueCalibration": {
         "title": "Hue calibration (optional)",
@@ -35,6 +37,8 @@
             "version": { "title": "Protocol version", "type": "string", "default": "3.3", "enum": ["3.1", "3.3", "3.4", "3.5"] },
             "minKelvin": { "title": "Warmest white (K), overrides default", "type": "integer" },
             "maxKelvin": { "title": "Coolest white (K), overrides default", "type": "integer" },
+            "supportsColor": { "title": "Supports color (Hue/Saturation)", "type": "boolean" },
+            "supportsColorTemperature": { "title": "Supports color temperature", "type": "boolean" },
             "adaptiveLighting": { "title": "Adaptive Lighting", "type": "boolean" },
             "manufacturer": { "title": "Manufacturer (shown in Home app)", "type": "string" },
             "model": { "title": "Model (shown in Home app)", "type": "string" },

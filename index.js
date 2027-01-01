@@ -79,6 +79,8 @@ class LocalTuyaLight {
     this.name = dev.name || accessory.displayName;
     this.Characteristic = Characteristic;
     this.dp = Object.fromEntries(Object.entries({ ...DEFAULT_DP, ...(dev.dps || {}) }).map(([k, v]) => [k, String(v)]));
+    this.supportsColor = dev.supportsColor ?? config.supportsColor ?? true;
+    this.supportsColorTemperature = dev.supportsColorTemperature ?? config.supportsColorTemperature ?? true;
 
     const minK = Number(dev.minKelvin || config.minKelvin || 2700);
     const maxK = Number(dev.maxKelvin || config.maxKelvin || 6500);
@@ -119,22 +121,31 @@ class LocalTuyaLight {
     svc.getCharacteristic(Characteristic.Brightness)
       .onGet(() => this.read(brightnessPct))
       .onSet((v, ctx) => this.queue({ brightness: v }, ctx));
-    svc.getCharacteristic(Characteristic.ColorTemperature)
-      .setProps({ minValue: this.temp.minMired, maxValue: this.temp.maxMired })
-      .onGet(() => this.read((s) => this.temp.tempToMired(s.temp)))
-      .onSet((v, ctx) => this.queue({ mired: v }, ctx));
-    svc.getCharacteristic(Characteristic.Hue)
-      .onGet(() => this.read((s) => this.hueSat(s).hue))
-      .onSet((v, ctx) => this.queue({ hue: v }, ctx));
-    svc.getCharacteristic(Characteristic.Saturation)
-      .onGet(() => this.read((s) => this.hueSat(s).saturation))
-      .onSet((v, ctx) => this.queue({ sat: v }, ctx));
+    if (this.supportsColorTemperature) {
+      svc.getCharacteristic(Characteristic.ColorTemperature)
+        .setProps({ minValue: this.temp.minMired, maxValue: this.temp.maxMired })
+        .onGet(() => this.read((s) => this.temp.tempToMired(s.temp)))
+        .onSet((v, ctx) => this.queue({ mired: v }, ctx));
+      // Bring any cached value from the old plugin into the new range before HAP serves it.
+      svc.updateCharacteristic(Characteristic.ColorTemperature, this.temp.tempToMired(this.reported.temp));
+    } else {
+      svc.removeCharacteristic(Characteristic.ColorTemperature);
+    }
 
-    // Bring any cached value from the old plugin into the new range before HAP serves it.
-    svc.updateCharacteristic(Characteristic.ColorTemperature, this.temp.tempToMired(this.reported.temp));
+    if (this.supportsColor) {
+      svc.getCharacteristic(Characteristic.Hue)
+        .onGet(() => this.read((s) => this.hueSat(s).hue))
+        .onSet((v, ctx) => this.queue({ hue: v }, ctx));
+      svc.getCharacteristic(Characteristic.Saturation)
+        .onGet(() => this.read((s) => this.hueSat(s).saturation))
+        .onSet((v, ctx) => this.queue({ sat: v }, ctx));
+    } else {
+      [Characteristic.Hue, Characteristic.Saturation]
+        .forEach((characteristic) => svc.removeCharacteristic(characteristic));
+    }
 
     const wantAL = dev.adaptiveLighting ?? config.adaptiveLighting ?? true;
-    if (wantAL) {
+    if (this.supportsColorTemperature && wantAL) {
       this.adaptive = new api.hap.AdaptiveLightingController(svc, {
         controllerMode: api.hap.AdaptiveLightingControllerMode.AUTOMATIC,
       });
@@ -258,12 +269,16 @@ class LocalTuyaLight {
   pushToHomeKit() {
     const C = this.Characteristic;
     const s = this.view();
-    const hs = this.hueSat(s);
     this.service.updateCharacteristic(C.On, s.on);
     this.service.updateCharacteristic(C.Brightness, brightnessPct(s));
-    this.service.updateCharacteristic(C.ColorTemperature, this.temp.tempToMired(s.temp));
-    this.service.updateCharacteristic(C.Hue, hs.hue);
-    this.service.updateCharacteristic(C.Saturation, hs.saturation);
+    if (this.supportsColorTemperature) {
+      this.service.updateCharacteristic(C.ColorTemperature, this.temp.tempToMired(s.temp));
+    }
+    if (this.supportsColor) {
+      const hs = this.hueSat(s);
+      this.service.updateCharacteristic(C.Hue, hs.hue);
+      this.service.updateCharacteristic(C.Saturation, hs.saturation);
+    }
   }
 
   /** In colour mode, the real hue/sat; in white mode, the hue/sat of the white point so the Home app tile matches. */
