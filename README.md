@@ -45,6 +45,8 @@ Then restart Homebridge.
 | Option | Default | Description |
 |---|---|---|
 | `minKelvin` / `maxKelvin` | 2700 / 6500 | The light's white range. Can be set per device. |
+| `supportsColor` | `true` | Exposes Hue/Saturation controls. Set to `false` for lights without color. Can be set globally or per device. |
+| `supportsColorTemperature` | `true` | Exposes color-temperature control. Set to `false` for lights without tunable white. Can be set globally or per device. |
 | `adaptiveLighting` | `true` | Enable Adaptive Lighting. Can be set per device. |
 | `hueCalibration` | none | `[{ "homekit": 60, "device": 45 }, …]` if a color doesn't match the Home app's color wheel. |
 | `devices[].version` | `3.3` | Tuya protocol version (3.1, 3.3, 3.4, 3.5). |

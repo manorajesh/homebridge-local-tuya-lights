@@ -31,6 +31,7 @@ class FakeCharacteristic {
 class FakeService {
   constructor() { this.chars = {}; this.shown = {}; }
   getCharacteristic(name) { return (this.chars[name] ??= new FakeCharacteristic()); }
+  removeCharacteristic(name) { delete this.chars[name]; return this; }
   setCharacteristic() { return this; }
   updateCharacteristic(name, value) { this.shown[name] = value; return this; }
 }
@@ -44,7 +45,7 @@ class FakeAdaptiveLighting {
 }
 
 /** Start the plugin with these lights. Returns a handle per light plus group(), which writes to all of them. */
-async function start(t, lights) {
+async function start(t, lights, config = {}) {
   const api = new EventEmitter();
   const accessories = [];
   Object.assign(api, {
@@ -68,6 +69,7 @@ async function start(t, lights) {
       const say = (level) => (msg) => process.env.VERBOSE && console.log(level, msg);
       const log = { info: say('info'), warn: say('warn'), debug: say('debug'), error: say('error') };
       t.platform = new Platform(log, {
+        ...config,
         devices: lights.map((l) => ({ name: l.id, id: l.id, key: l.key, ip: '127.0.0.1', port: l.port })),
       }, api);
     },
@@ -105,6 +107,44 @@ test('a group changes colour together', async (t) => {
   const results = await hk.group(PURPLE);
   assert.ok(results.flat().every((r) => r.status === 'fulfilled'));
   await until(allLook(lights, looksPurple()), 500, describe(lights));
+});
+
+test('single-hue lights omit color controls and never receive color data points', async (t) => {
+  const lights = await four();
+  const hk = await start(t, lights, { supportsColor: false, supportsColorTemperature: false });
+  assert.equal(hk[0].adaptive, undefined);
+  assert.equal(hk[0].light.service.chars.ColorTemperature, undefined);
+  assert.equal(hk[0].light.service.chars.Hue, undefined);
+  assert.equal(hk[0].light.service.chars.Saturation, undefined);
+
+  await hk[0].write({ Brightness: 30 });
+  await until(() => lights[0].dps[22] === 300, 500, describe(lights));
+  assert.ok(lights[0].commands.length > 0);
+  assert.ok(lights[0].commands.every((command) => !('21' in command) && !('23' in command) && !('24' in command)));
+});
+
+test('color-temperature-only lights expose white control without RGB controls', async (t) => {
+  const lights = await four();
+  const hk = await start(t, lights, { supportsColor: false });
+  assert.ok(hk[0].adaptive);
+  assert.ok(hk[0].light.service.chars.ColorTemperature);
+  assert.equal(hk[0].light.service.chars.Hue, undefined);
+  assert.equal(hk[0].light.service.chars.Saturation, undefined);
+
+  await hk[0].write({ ColorTemperature: 370 });
+  assert.ok(lights[0].commands.some((command) => '23' in command && !('24' in command)));
+});
+
+test('color-only lights omit color-temperature control and data point', async (t) => {
+  const lights = await four();
+  const hk = await start(t, lights, { supportsColorTemperature: false });
+  assert.equal(hk[0].adaptive, undefined);
+  assert.equal(hk[0].light.service.chars.ColorTemperature, undefined);
+  assert.ok(hk[0].light.service.chars.Hue);
+  assert.ok(hk[0].light.service.chars.Saturation);
+
+  await hk[0].write(PURPLE);
+  assert.ok(lights[0].commands.some((command) => '24' in command && !('23' in command)));
 });
 
 test('brightness carries over from white, so the group stays even', async (t) => {
